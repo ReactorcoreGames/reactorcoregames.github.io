@@ -253,3 +253,65 @@ img { display: block; max-width: 100%; }
   justify-content: center;
   padding: var(--island-pad);
 }
+
+/* =============================================
+   Thumbnail cards — shared by home "Latest releases"
+   and catalogue "Featured". Images are 630x500 ratio.
+   Frame follows the cyclic rule: sits on blue/green
+   islands, so it uses the red button bevel.
+   ============================================= */
+.thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--btn-red);
+  border-top: 2px solid var(--btn-red-hi);
+  border-left: 2px solid var(--btn-red-hi);
+  border-bottom: 2px solid var(--btn-red-lo);
+  border-right: 2px solid var(--btn-red-lo);
+  box-shadow: 0 3px 8px var(--thumb-shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.thumb-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 630 / 500;
+  object-fit: cover;
+}
+
+.thumb-card:hover,
+.thumb-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 0 14px var(--neon-glow-btn), 0 6px 12px var(--thumb-shadow);
+}
+
+.thumb-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem 0.5rem;
+  background: var(--thumb-caption-bg);
+  flex: 1;
+}
+
+.thumb-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--btn-red-text);
+  line-height: 1.25;
+}
+
+.thumb-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}

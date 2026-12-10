@@ -53,6 +53,11 @@
   --neon-glow:       rgba(255, 106, 0, 0.22);
   --neon-glow-btn:   rgba(255, 106, 0, 0.45);
 
+  /* === Thumbnail cards (latest releases / featured) === */
+  --thumb-caption-bg: rgba(8, 10, 14, 0.88);
+  --thumb-shadow:     rgba(0, 0, 0, 0.55);
+  --search-bg:        rgba(0, 0, 0, 0.35);
+
   /* === Text === */
   --text:            #ffffff;
   --text-dim:        rgba(255, 255, 255, 0.85);

@@ -30,11 +30,19 @@
     </div>
   </div>
 
+  <!-- Featured island (blue, red-framed cards). Rows with a `featured` rank in posts.csv, sorted by rank. -->
+  <div class="island island-blue catalogue-featured-island" id="featured-island" hidden>
+    <p class="island-header">Featured &amp; latest</p>
+    <div class="thumb-strip" id="featured-root"></div>
+  </div>
+
   <!-- Content island (green) -->
   <div class="island island-green catalogue-content-island">
     <div class="catalogue-controls">
       <button class="btn btn-blue" id="toggle-all-btn" onclick="toggleAllDomains()">Expand All</button>
+      <input type="search" id="catalogue-search" class="catalogue-search" placeholder="Search titles and #hashtags…" aria-label="Search the catalogue" autocomplete="off">
     </div>
+    <p id="search-empty" class="catalogue-loading" hidden>No entries match that search.</p>
     <div id="catalogue-root">
       <p class="catalogue-loading">Loading catalogue…</p>
     </div>
@@ -168,6 +176,59 @@
     btn.textContent = anyOpen ? 'Expand All' : 'Collapse All';
   }
 
+  /* Thumbnail card (shared look with the home page "Latest releases" strip) */
+  function thumbCard(row) {
+    const [main, ...rest] = (row.title || row.url).split(': ');
+    const sub = rest.join(': ');
+    return `<a href="${esc(row.url)}" class="thumb-card" target="_blank" rel="noopener">
+      <img src="/assets/${esc(row.thumb)}" alt="${esc(main)}" loading="lazy">
+      <span class="thumb-caption"><span class="thumb-title">${esc(main)}</span>${sub ? `<span class="thumb-sub">${esc(sub)}</span>` : ''}</span>
+    </a>`;
+  }
+
+  function renderFeatured(rows) {
+    const feat = rows.filter(r => r.thumb && r.featured)
+      .sort((a, b) => Number(a.featured) - Number(b.featured));
+    if (!feat.length) return;
+    document.getElementById('featured-root').innerHTML = feat.map(thumbCard).join('');
+    document.getElementById('featured-island').hidden = false;
+  }
+
+  /* Search: filters cards by title + hashtags; opens groups with matches, hides empty ones */
+  let savedOpen = null;
+  function applySearch() {
+    const q = document.getElementById('catalogue-search').value.trim().toLowerCase();
+    const groups = document.querySelectorAll('.domain-group');
+    const terms = q.split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      document.querySelectorAll('.catalogue-card').forEach(c => { c.hidden = false; });
+      groups.forEach((g, i) => { g.hidden = false; if (savedOpen) g.open = savedOpen[i]; });
+      savedOpen = null;
+      document.getElementById('featured-island').hidden = !document.getElementById('featured-root').children.length;
+      document.getElementById('search-empty').hidden = true;
+      document.getElementById('catalogue-count').textContent = `${totalRows} entries across all platforms`;
+      return;
+    }
+    if (!savedOpen) savedOpen = Array.from(groups, g => g.open);
+    let total = 0;
+    groups.forEach(g => {
+      let n = 0;
+      g.querySelectorAll('.catalogue-card').forEach(c => {
+        const hit = terms.every(t => c.dataset.search.includes(t));
+        c.hidden = !hit;
+        if (hit) n++;
+      });
+      g.hidden = n === 0;
+      g.open = n > 0;
+      total += n;
+    });
+    document.getElementById('featured-island').hidden = true;
+    document.getElementById('search-empty').hidden = total > 0;
+    document.getElementById('catalogue-count').textContent = `${total} of ${totalRows} entries match`;
+  }
+
+  let totalRows = 0;
+
   async function loadCatalogue() {
     const root = document.getElementById('catalogue-root');
     const countEl = document.getElementById('catalogue-count');
@@ -178,7 +239,9 @@
       const text = await resp.text();
       const rows = parseCSV(text).filter(r => r.title || r.url);
 
+      totalRows = rows.length;
       countEl.textContent = `${rows.length} entries across all platforms`;
+      renderFeatured(rows);
 
       const groups = new Map();
       const domainOrder = [];
@@ -217,11 +280,12 @@
         domRows.forEach((row, idx) => {
           const seed = hashStr(row.title + row.url + idx) >>> 0;
           const card = document.createElement('div');
-          card.className = 'catalogue-card';
+          card.className = 'catalogue-card' + (row.thumb ? ' has-thumb' : '');
+          card.dataset.search = `${row.title} ${row.hashtags}`.toLowerCase();
           card.style.background = color.bg;
           card.style.borderLeftColor = color.border;
           card.innerHTML = `
-            ${seedSvg(seed)}
+            ${row.thumb ? `<img class="card-thumb" src="/assets/${esc(row.thumb)}" alt="" loading="lazy">` : seedSvg(seed)}
             <a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.title || row.url)}</a>
             ${row.hashtags ? `<div class="card-tags" style="color:${tagColor(color.border)}">${esc(row.hashtags)}</div>` : ''}
           `;
@@ -238,6 +302,7 @@
   }
 
   loadCatalogue();
+  document.getElementById('catalogue-search').addEventListener('input', applySearch);
 </script>
 
 </body>

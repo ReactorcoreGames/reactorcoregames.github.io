@@ -14,6 +14,7 @@
   padding: var(--island-gap);
   /* rows: about+banner | middle 3-col | other highlights | footer */
   grid-template-rows: auto auto auto auto;
+  grid-template-columns: minmax(0, 1fr); /* lets the swipeable thumb strip scroll instead of widening the page */
 }
 
 /* Row 1: about (left) + banner (right) */
@@ -52,84 +53,6 @@
 
 /* Row footer */
 .row-footer { width: 100%; }
-
-/* Featured-on badge strip */
-.row-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  padding: 0.5rem 1rem;
-}
-
-.badge-img-link {
-  display: inline-flex;
-  align-items: center;
-}
-
-.badge-img-link img {
-  display: block;
-  height: 60px;
-  width: auto;
-  max-width: 100%;
-}
-
-.badge-submitator-inner {
-  height: 60px;
-  box-sizing: border-box;
-}
-
-.badge-placeholder {
-  height: 60px;
-  box-sizing: border-box;
-  padding: 0 0.9rem;
-  border: 1px dashed var(--text-dim);
-  border-radius: 4px;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.badge-submitator {
-  text-decoration: none;
-  display: inline-block;
-}
-
-.badge-submitator-inner {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: #0a0a0a;
-  color: #ffffff;
-  border: 2px solid #ccff00;
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 #ccff00;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-}
-
-.badge-submitator-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-  gap: 3px;
-}
-
-.badge-submitator-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #ccff00;
-}
-
-.badge-submitator-name {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-}
 
 /* About island internals */
 .about-name {
@@ -225,3 +148,29 @@
   object-fit: cover;
   flex-shrink: 0;
 }
+
+/* Latest releases strip */
+.row-highlights { width: 100%; min-width: 0; }
+
+.highlights-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.highlights-more {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--btn-red-text);
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+}
+
+.highlights-more:hover { text-decoration: underline; }
+
+/* Home strip: one row of 8 on wide screens, so links stay near the fold */
+.row-highlights .thumb-strip { grid-template-columns: repeat(8, 1fr); gap: 0.5rem; }
+.row-highlights .thumb-title { font-size: 0.78rem; }
+.row-highlights .thumb-sub { font-size: 0.68rem; }
